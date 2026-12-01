@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,Arial,sans-serif;color:#201a17;background:#f7f2e9}a{text-decoration:none;color:inherit}.hidden{display:none!important}
+:root{--red:#b33f25;--red2:#8e2e1d;--cream:#faf7f2;--glass:rgba(255,255,255,.72);--line:rgba(255,255,255,.55);--shadow:0 20px 55px rgba(55,35,20,.12)}
+.glass{background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.auth-page{min-height:100vh;display:grid;place-items:center;background:url('background.jpg') center/cover fixed;position:relative}.auth-overlay{position:fixed;inset:0;background:linear-gradient(120deg,rgba(35,22,14,.58),rgba(155,55,28,.24),rgba(20,15,10,.52))}
+.auth-wrap{width:min(1050px,94vw);display:grid;grid-template-columns:1fr .82fr;gap:24px;position:relative;z-index:1}.brand-panel,.auth-card{border-radius:30px;padding:42px}.brand-panel{min-height:570px;display:flex;flex-direction:column;justify-content:center;color:#fff;background:rgba(30,20,15,.45);border-color:rgba(255,255,255,.28)}.logo-mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#d65b38,#8e2e1d);display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:1px;box-shadow:0 10px 30px rgba(100,35,15,.3)}.logo-mark.small{width:44px;height:44px;border-radius:14px;font-size:13px}.brand-title{font:800 46px 'Plus Jakarta Sans';margin:24px 0 12px}.brand-title span,.brand strong span{color:#d85b39}.brand-panel p{font-size:17px;line-height:1.7;max-width:540px;color:rgba(255,255,255,.86)}.benefits{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.benefits span{padding:10px 13px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.09);font-size:12px}.auth-card{background:rgba(255,255,255,.87);align-self:center}.tabs{display:flex;padding:5px;background:#eee7dc;border-radius:14px;margin-bottom:26px}.tab{flex:1;border:0;background:transparent;padding:11px;border-radius:10px;font-weight:700;color:#6b5b50;cursor:pointer}.tab.active{background:#fff;color:var(--red);box-shadow:0 5px 18px rgba(50,30,15,.1)}h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif}.auth-form h1{margin:0 0 5px;font-size:28px}.muted{color:#7d7169;line-height:1.55}.auth-form label{display:block;font-size:12px;font-weight:700;color:#5f5149;margin:17px 0 0}.auth-form input,.auth-form select{width:100%;margin-top:7px;padding:13px 14px;border:1px solid #ded2c5;border-radius:12px;background:#fff;outline:none;font:inherit}.auth-form input:focus,.auth-form select:focus{border-color:#bf5a3d;box-shadow:0 0 0 3px rgba(191,90,61,.12)}.btn{border:0;border-radius:12px;padding:12px 16px;font:700 13px Inter;cursor:pointer;transition:.18s}.btn:hover{transform:translateY(-1px)}.primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 10px 22px rgba(145,48,27,.22)}.full{width:100%;margin-top:18px}.alert{padding:12px 14px;border-radius:12px;margin:14px 0;font-size:13px}.alert.error{background:#fff0ed;color:#9b2e20;border:1px solid #f0c5bb}.alert.success{background:#edf8ef;color:#236b36;border:1px solid #bfe0c7}
+
+.shop-page{background:radial-gradient(circle at top left,#fffaf2 0,#f7f2e9 42%,#efe5d7 100%);min-height:100vh}.topbar{position:sticky;top:0;z-index:20;height:76px;background:rgba(255,255,255,.84);backdrop-filter:blur(16px);border-bottom:1px solid #e8dccd;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1240px)/2))}.brand{display:flex;gap:11px;align-items:center}.brand strong{display:block;font:800 18px 'Plus Jakarta Sans'}.brand small{display:block;color:#8b7a6d;font-size:10px;margin-top:2px}.topbar nav{display:flex;gap:22px;align-items:center;font-size:13px;font-weight:700;color:#66564d}.topbar nav a:hover{color:var(--red)}.logout{padding:9px 13px;background:#f8ece7;border-radius:10px;color:var(--red)!important}.container{width:min(1240px,92vw);margin:28px auto 70px}.hero{padding:34px;border-radius:26px;display:flex;justify-content:space-between;gap:20px;align-items:center;background:linear-gradient(120deg,rgba(255,255,255,.82),rgba(255,247,237,.7))}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#b05a40}.hero h1{font-size:38px;margin:10px 0}.hero p{max-width:650px;color:#75685f;line-height:1.7;margin:0}.welcome{background:rgba(179,63,37,.08);padding:16px 18px;border-radius:15px;min-width:190px;color:#6b574c;font-size:12px}.welcome b{display:block;color:#261d18;font-size:16px;margin:3px 0}.welcome span{color:var(--red);font-weight:700}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:34px 0 18px}.section-head h2{margin:6px 0 0;font-size:26px}.cart-pill{padding:8px 13px;border:1px solid #e4d7ca;border-radius:999px;background:#fff;font-size:12px}.cart-pill b{color:var(--red)}.shop-grid{display:grid;grid-template-columns:1fr 315px;gap:22px;align-items:start}.food-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.food-card{border-radius:20px;overflow:hidden;background:rgba(255,255,255,.76);border-color:#eee2d4}.food-card img{width:100%;height:205px;object-fit:cover;display:block}.food-body{padding:17px}.food-top{display:flex;justify-content:space-between;gap:10px}.food-top h3{font-size:16px;margin:0}.price{color:var(--red);font-weight:900;font-size:16px;white-space:nowrap}.food-body p{color:#756a62;font-size:12px;line-height:1.55;min-height:58px;margin:9px 0}.add{background:#f7ece7;color:var(--red);width:100%;border:1px solid #efd3c8}.add:hover{background:#f1dfd7}.cart{position:sticky;top:96px;border-radius:20px;padding:20px;background:rgba(255,255,255,.82)}.cart h3{margin:0 0 14px}.cart-items{min-height:70px}.cart-item{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #eee4da}.cart-item b{display:block;font-size:12px}.cart-item small{display:block;color:#8b7b70;margin-top:4px;font-size:10px}.qty{display:flex;align-items:center;gap:7px}.qty button{border:1px solid #decfc1;background:#fff;border-radius:8px;width:25px;height:25px;cursor:pointer}.qty span{font-size:12px;font-weight:800}.total{display:flex;justify-content:space-between;border-top:1px solid #e7ddd3;padding-top:14px;margin-top:14px}.total b{color:var(--red)}.panel{margin-top:28px;border-radius:22px;padding:24px}.order-list{display:grid;gap:9px}.order-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:18px;padding:14px;border:1px solid #eadfd4;border-radius:13px;background:rgba(255,255,255,.5)}.order-row span:not(.status){display:block;font-size:10px;color:#8c7b70;margin-top:4px}.status{display:inline-block!important;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;background:#eee7df;color:#6c5d54}.status.pending{background:#fff2cf;color:#8a641b}.status.preparing{background:#e9efff;color:#355da5}.status.ready{background:#e4f6e8;color:#27713b}.status.completed{background:#e8f5ee;color:#2d7050}.status.cancelled{background:#f9e7e4;color:#9d3e32}.text-btn{border:0;background:transparent;cursor:pointer;font-weight:800;font-size:11px}.danger{color:#a1392d}.history-table{overflow:auto}.history-table table{width:100%;border-collapse:collapse;font-size:12px}.history-table th,.history-table td{text-align:left;padding:12px;border-bottom:1px solid #eadfd4}.history-table th{color:#806e63;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+@media(max-width:850px){.auth-wrap{grid-template-columns:1fr}.brand-panel{min-height:300px;padding:30px}.brand-title{font-size:35px}.shop-grid{grid-template-columns:1fr}.cart{position:static}.food-grid{grid-template-columns:1fr}.topbar nav a:not(.logout){display:none}.hero{flex-direction:column;align-items:flex-start}.order-row{grid-template-columns:1fr}.container{width:94vw}}
+
+/* PPB Canteen image logo */
+.logo-image-wrap {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 18px;
+}
+
+.shop-logo-wrap {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.shop-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
