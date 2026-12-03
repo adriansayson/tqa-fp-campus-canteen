@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS ppb_canteen_logs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ppb_canteen_logs;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NULL,
+    order_id INT UNSIGNED NULL,
+    action VARCHAR(60) NOT NULL,
+    ip_address VARCHAR(45) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

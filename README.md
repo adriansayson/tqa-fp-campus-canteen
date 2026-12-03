@@ -4,17 +4,17 @@ PPB Canteen is an online canteen ordering system for **Students, Employees, Facu
 
 The system is designed to reduce waiting time and make campus food ordering more organized.
 
-## 1. Technology used
+## 1\. Technology used
 
 The project uses more than PHP only:
 
-- **PHP** - server-side logic, authentication, CRUD, and database processing
-- **HTML** - page structure
-- **CSS** - layout, glassmorphism design, responsive design, hover effects, and animations
-- **JavaScript** - shopping cart interaction and button/tab behavior
-- **MySQL** - application and audit-log databases
+* **PHP** - server-side logic, authentication, CRUD, and database processing
+* **HTML** - page structure
+* **CSS** - layout, glassmorphism design, responsive design, hover effects, and animations
+* **JavaScript** - shopping cart interaction and button/tab behavior
+* **MySQL** - application and audit-log databases
 
-## 2. Three system roles
+## 2\. Three system roles
 
 ### Role 1 - Student / Employee / Faculty
 
@@ -62,7 +62,7 @@ The Administrator can:
 11. View best-selling food
 12. Manage the overall canteen information
 
-## 3. Login accounts
+## 3\. Login accounts
 
 The SQL setup creates these two system accounts automatically.
 
@@ -84,28 +84,28 @@ Students, Employees, and Faculty can create their own accounts from the **Sign U
 
 For user-created accounts, the username must contain `@`.
 
-## 4. Database setup
+## 4\. Database setup
 
 This project uses **two MySQL databases**. You do not need a third database for the Staff and Administrator roles.
 
-### Database 1: `ppb_canteen`
+### Database 1: `ppb\_canteen`
 
 Main application data:
 
 ```text
 users
-food_items
+food\_items
 orders
-order_items
+order\_items
 payments
 ```
 
-### Database 2: `ppb_canteen_logs`
+### Database 2: `ppb\_canteen\_logs`
 
 System activity records:
 
 ```text
-audit_logs
+audit\_logs
 ```
 
 ### Import the databases
@@ -123,13 +123,13 @@ http://localhost/phpmyadmin
 6. Import:
 
 ```text
-database/01_ppb_canteen.sql
+database/01\_ppb\_canteen.sql
 ```
 
 7. Import:
 
 ```text
-database/02_ppb_canteen_logs.sql
+database/02\_ppb\_canteen\_logs.sql
 ```
 
 The database configuration is:
@@ -143,7 +143,7 @@ Password: empty
 
 If your MySQL password or port is different, edit `config.php`.
 
-## 5. Run the website
+## 5\. Run the website
 
 Put the project folder inside:
 
@@ -154,7 +154,7 @@ C:/xampp/htdocs/
 For example:
 
 ```text
-C:/xampp/htdocs/PPB_Canteen/
+C:/xampp/htdocs/PPB\_Canteen/
 ```
 
 Then make sure Apache and MySQL are running.
@@ -162,12 +162,12 @@ Then make sure Apache and MySQL are running.
 Open:
 
 ```text
-http://localhost/PPB_Canteen/
+http://localhost/PPB\_Canteen/
 ```
 
 The first page is the PPB Canteen sign-in/sign-up page.
 
-## 6. How login routing works
+## 6\. How login routing works
 
 There is one main login page, but each role is sent to the correct part of the system after authentication.
 
@@ -175,18 +175,18 @@ There is one main login page, but each role is sent to the correct part of the s
 index.php
     |
     +-- Student / Employee / Faculty
-    |       -> canteen_shop.php
+    |       -> canteen\_shop.php
     |
     +-- Canteen Staff
-    |       -> staff/staff_dashboard.php
+    |       -> staff/staff\_dashboard.php
     |
     +-- Administrator
-            -> admin/admin_dashboard.php
+            -> admin/admin\_dashboard.php
 ```
 
 This keeps authentication centralized while keeping the Staff and Administrator interfaces separate.
 
-## 7. CRUD implementation
+## 7\. CRUD implementation
 
 ### Food CRUD
 
@@ -219,7 +219,7 @@ An order can also be cancelled when appropriate.
 
 The Administrator can activate or deactivate non-admin accounts.
 
-## 8. Payment/transaction table
+## 8\. Payment/transaction table
 
 The `payments` table was added so the Administrator can see transaction/payment information and the Staff can mark a completed order as paid.
 
@@ -227,20 +227,20 @@ Important fields include:
 
 ```text
 id
-order_id
+order\_id
 amount
-payment_method
-payment_status
-processed_by
-paid_at
-created_at
+payment\_method
+payment\_status
+processed\_by
+paid\_at
+created\_at
 ```
 
 The current ordering flow creates a payment record with `unpaid` status. When Staff completes the order, the payment becomes `paid`.
 
-## 9. Staff assignment
+## 9\. Staff assignment
 
-The `orders.staff_id` field records which Canteen Staff member handled the order.
+The `orders.staff\_id` field records which Canteen Staff member handled the order.
 
 This gives the system a simple accountability record:
 
@@ -252,157 +252,201 @@ Status: Completed
 Payment: Paid
 ```
 
-## 10. Animations and interaction
+## 10\. Animations and interaction
 
 The interface is not intentionally static.
 
 The CSS includes:
 
-- Button hover movement
-- Button press animation
-- Card hover lift
-- Fade-up page elements
-- Slide-in alert messages
-- Smooth page scrolling
-- Focus effects for input fields
-- Animated-looking cart updates
+* Button hover movement
+* Button press animation
+* Card hover lift
+* Fade-up page elements
+* Slide-in alert messages
+* Smooth page scrolling
+* Focus effects for input fields
+* Animated-looking cart updates
 
 These are implemented with CSS transitions/keyframes and small JavaScript interactions.
 
-## 11. Project structure
 
-```text
-PPB_Canteen/
+
+## 11\. Project structure
+
+The project is organized into the following directories and files:
+
+
+
+tqa-fp-campus-canteen-main/
+
 │
-├── index.php
-├── canteen_shop.php
-├── logout.php
-├── config.php
+
+├── app/
+
+│   ├── index.php
+
+│   ├── canteen\_shop.php
+
+│   ├── config.php
+
+│   ├── logout.php
+
+│   ├── profile.php
+
+│   │
+
+│   ├── admin/
+
+│   │   ├── admin\_dashboard.php
+
+│   │   ├── food.php
+
+│   │   ├── staff.php
+
+│   │   └── users.php
+
+│   │
+
+│   ├── staff/
+
+│   │   └── staff\_dashboard.php
+
+│   │
+
+│   ├── assets/
+
+│   │   ├── app.js
+
+│   │   ├── background.jpg
+
+│   │   ├── ppb-logo.png
+
+│   │   └── style.css
+
+│   │
+
+│   ├── database/
+
+│   │   ├── 01\_ppb\_canteen.sql
+
+│   │   └── 02\_ppb\_canteen\_logs.sql
+
+│   │
+
+│   └── food\_pictures/
+
+│
+
+├── docs/
+
+├── evidence/
+
+├── tests/
+
 ├── README.md
-│
-├── admin/
-│   └── admin_dashboard.php
-│
-├── staff/
-│   └── staff_dashboard.php
-│
-├── assets/
-│   ├── app.js
-│   ├── background.jpg
-│   ├── ppb-logo.png
-│   └── style.css
-│
-├── database/
-│   ├── 01_ppb_canteen.sql
-│   └── 02_ppb_canteen_logs.sql
-│
-└── food_pictures/
-    ├── afritada.jpg
-    ├── beef_steak.jpg
-    ├── chicekn_adobo.jpg
-    ├── lumpia.jpg
-    ├── mechado.jpg
-    ├── menudo.jpg
-    └── sinigang.jpg
-```
 
-## 12. Important files
+└── .gitignore
+
+`
+
+## 12\. Important files
 
 ### `index.php`
 
 Handles:
 
-- Sign in
-- Sign up
-- Student/Employee/Faculty registration
-- Password verification
-- Role-based redirect
+* Sign in
+* Sign up
+* Student/Employee/Faculty registration
+* Password verification
+* Role-based redirect
 
-### `canteen_shop.php`
-
-Handles:
-
-- Menu
-- Food images
-- Food prices
-- Shopping cart
-- Order creation
-- Pending order cancellation
-- Order status display
-- Order history
-
-### `staff/staff_dashboard.php`
+### `canteen\_shop.php`
 
 Handles:
 
-- Incoming orders
-- Search/filter
-- Customer order information
-- Order status updates
-- Staff assignment to orders
-- Payment completion
+* Menu
+* Food images
+* Food prices
+* Shopping cart
+* Order creation
+* Pending order cancellation
+* Order status display
+* Order history
 
-### `admin/admin_dashboard.php`
+### `staff/staff\_dashboard.php`
 
 Handles:
 
-- Dashboard statistics
-- Food CRUD
-- User management
-- Order/transaction viewing
-- Revenue
-- Best-selling food report
+* Incoming orders
+* Search/filter
+* Customer order information
+* Order status updates
+* Staff assignment to orders
+* Payment completion
+
+### `admin/admin\_dashboard.php`
+
+Handles:
+
+* Dashboard statistics
+* Food CRUD
+* User management
+* Order/transaction viewing
+* Revenue
+* Best-selling food report
 
 ### `config.php`
 
 Handles:
 
-- MySQL connections
-- Sessions
-- Role protection
-- HTML escaping
-- Audit logging
+* MySQL connections
+* Sessions
+* Role protection
+* HTML escaping
+* Audit logging
 
-## 13. Security used in the project
+## 13\. Security used in the project
 
-- Passwords use `password_hash()`.
-- Passwords are checked with `password_verify()`.
-- PDO prepared statements are used for database queries.
-- Sessions protect role-specific pages.
-- Student/Employee/Faculty registration cannot create Staff/Admin accounts.
-- Database credentials stay on the server-side PHP files.
-- Output is escaped before being displayed in HTML.
+* Passwords use `password\_hash()`.
+* Passwords are checked with `password\_verify()`.
+* PDO prepared statements are used for database queries.
+* Sessions protect role-specific pages.
+* Student/Employee/Faculty registration cannot create Staff/Admin accounts.
+* Database credentials stay on the server-side PHP files.
+* Output is escaped before being displayed in HTML.
 
-## 14. Suggested testing
+## 14\. Suggested testing
 
 ### Student / Employee / Faculty
 
-- Register an account.
-- Sign in.
-- Add food to cart.
-- Change quantity.
-- Place an order.
-- Confirm the order appears as Pending.
-- Log in as Staff and change it to Preparing.
-- Change it to Ready.
-- Complete it.
-- Return to the customer account and check the order history.
+* Register an account.
+* Sign in.
+* Add food to cart.
+* Change quantity.
+* Place an order.
+* Confirm the order appears as Pending.
+* Log in as Staff and change it to Preparing.
+* Change it to Ready.
+* Complete it.
+* Return to the customer account and check the order history.
 
 ### Canteen Staff
 
-- Sign in using the staff account.
-- Search for an order.
-- Change the order status.
-- Confirm the staff member is recorded on the order.
-- Complete the order and check that payment changes to Paid.
+* Sign in using the staff account.
+* Search for an order.
+* Change the order status.
+* Confirm the staff member is recorded on the order.
+* Complete the order and check that payment changes to Paid.
 
 ### Administrator
 
-- Sign in using the administrator account.
-- Add a food item.
-- Edit its price/details.
-- Deactivate it.
-- Check user accounts.
-- Check recent orders.
-- Check revenue.
-- Check best-selling food.
+* Sign in using the administrator account.
+* Add a food item.
+* Edit its price/details.
+* Deactivate it.
+* Check user accounts.
+* Check recent orders.
+* Check revenue.
+* Check best-selling food.
+
