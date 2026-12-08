@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $price = (float) ($_POST['price'] ?? 0);
             $image = trim($_POST['image'] ?? '');
 
-            if ($name === '' || $description === '' || $price <= 0 || $image === '') {
+            if (!validateFoodItem($name, $description, $price, $image)) {
                 throw new RuntimeException('Complete all food fields with a valid price and image filename.');
             }
 
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $image = trim($_POST['image'] ?? '');
             $available = isset($_POST['available']) ? 1 : 0;
 
-            if ($name === '' || $description === '' || $price <= 0 || $image === '') {
+            if (!validateFoodItem($name, $description, $price, $image)) {
                 throw new RuntimeException('Food information is incomplete.');
             }
 

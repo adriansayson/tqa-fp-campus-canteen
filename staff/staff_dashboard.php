@@ -14,12 +14,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $orderId = (int) ($_POST['order_id'] ?? 0);
 
     try {
+        if ($action === 'confirm_payment') {
+            $payment = $pdo->prepare(
+                "SELECT p.payment_status, o.status
+                 FROM payments p JOIN orders o ON o.id = p.order_id
+                 WHERE p.order_id = ?"
+            );
+            $payment->execute([$orderId]);
+            $paymentRow = $payment->fetch();
+
+            if (!$paymentRow || in_array($paymentRow['status'], ['completed', 'cancelled'], true)) {
+                throw new RuntimeException('Payment cannot be confirmed for this order.');
+            }
+
+            if ($paymentRow['payment_status'] !== 'paid') {
+                $pdo->prepare(
+                    "UPDATE payments SET payment_status = 'paid', paid_at = NOW(), processed_by = ? WHERE order_id = ?"
+                )->execute([$staffId, $orderId]);
+                log_event('CONFIRM_PAYMENT', $staffId, $orderId);
+            }
+            $message = "Payment for Order #$orderId has been confirmed.";
+        }
+
         if ($action === 'update_status') {
             $newStatus = $_POST['status'] ?? '';
             $allowed = ['preparing', 'ready', 'completed', 'cancelled'];
 
             if (!in_array($newStatus, $allowed, true)) {
                 throw new RuntimeException('Invalid order status.');
+            }
+
+            if ($newStatus === 'completed') {
+                $paymentCheck = $pdo->prepare('SELECT payment_status FROM payments WHERE order_id = ?');
+                $paymentCheck->execute([$orderId]);
+                if (!canCompleteOrder((string) $paymentCheck->fetchColumn())) {
+                    throw new RuntimeException('Confirm payment before completing this order.');
+                }
             }
 
             $statement = $pdo->prepare(
@@ -31,14 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!$statement->rowCount()) {
                 throw new RuntimeException('This order can no longer be updated.');
-            }
-
-            if ($newStatus === 'completed') {
-                $pdo->prepare(
-                    "UPDATE payments
-                     SET payment_status = 'paid', paid_at = NOW(), processed_by = ?
-                     WHERE order_id = ?"
-                )->execute([$staffId, $orderId]);
             }
 
             log_event('UPDATE_ORDER_' . strtoupper($newStatus), $staffId, $orderId);
@@ -154,6 +176,13 @@ $orders = $statement->fetchAll();
                         </div>
 
                         <?php if (!in_array($order['status'], ['completed', 'cancelled'], true)): ?>
+                            <?php if (($order['payment_status'] ?? 'unpaid') !== 'paid'): ?>
+                                <form method="post" class="status-form">
+                                    <input type="hidden" name="action" value="confirm_payment">
+                                    <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+                                    <button class="btn secondary" type="submit">Confirm Payment</button>
+                                </form>
+                            <?php endif; ?>
                             <form method="post" class="status-form">
                                 <input type="hidden" name="action" value="update_status">
                                 <input type="hidden" name="order_id" value="<?= $order['id'] ?>">

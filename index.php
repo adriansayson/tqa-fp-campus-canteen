@@ -47,10 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $allowedRoles = ['student', 'employee', 'faculty'];
 
-            if ($fullName === '' || $username === '' || strlen($password) < 6 || !in_array($role, $allowedRoles, true)) {
+            if (!validateRegistrationInput($fullName, $username, $password, $role)) {
                 $error = 'Please complete all fields. Password must be at least 6 characters.';
-            } elseif (!str_contains($username, '@')) {
-                $error = 'Username must contain @.';
             } else {
                 $check = db()->prepare('SELECT id FROM users WHERE username = ?');
                 $check->execute([$username]);

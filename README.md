@@ -43,7 +43,7 @@ Staff can:
 7. Change orders to Ready
 8. Complete or cancel an order when appropriate
 9. Record the staff member who handled an order
-10. Mark the related payment as paid when the order is completed
+10. Explicitly confirm payment using the **Confirm Payment** button before completing an order
 
 ### Role 3 - Canteen Administrator
 
@@ -236,7 +236,7 @@ paid\_at
 created\_at
 ```
 
-The current ordering flow creates a payment record with `unpaid` status. When Staff completes the order, the payment becomes `paid`.
+The current ordering flow creates a payment record with `unpaid` status. Staff must first click **Confirm Payment**. The order can only be changed to `Completed` after its payment status is `paid`.
 
 ## 9\. Staff assignment
 
@@ -450,3 +450,12 @@ Handles:
 * Check revenue.
 * Check best-selling food.
 
+
+
+## 15. Milestone 4 verification notes
+
+Manual functional test execution is intentionally not pre-filled. Open `docs/test-cases.xlsx`, execute every case against a running local installation, then enter the observed Actual Result and Pass/Fail/Blocked status. Save labeled screenshots for all failed cases and at least five passed cases in `evidence/`.
+
+The RTM remains `Not run` until the corresponding test cases have actually been executed. Update each requirement's status based on its linked test evidence.
+
+GitHub defect reports must be created from defects actually observed during testing. Use the title, reproduction steps, expected result, actual result, severity, priority, milestone tag (`m4`), and screenshot in each Issue. Apply the `defect` label. Do not report hypothetical defects as observed defects.

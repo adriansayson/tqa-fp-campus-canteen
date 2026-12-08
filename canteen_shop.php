@@ -207,10 +207,28 @@ $history = $statement->fetchAll();
             <div class="cart-pill">Cart <b id="cartCount">0</b></div>
         </div>
 
+        <div class="menu-search-wrap">
+            <label class="menu-search-label" for="foodSearch">Search the menu</label>
+            <div class="menu-search-box">
+                <span class="menu-search-icon" aria-hidden="true">⌕</span>
+                <input
+                    type="search"
+                    id="foodSearch"
+                    class="menu-search-input"
+                    placeholder="Search food by name or description..."
+                    autocomplete="off"
+                    aria-describedby="foodSearchStatus"
+                >
+                <button type="button" id="clearFoodSearch" class="menu-search-clear" aria-label="Clear search" hidden>Clear</button>
+            </div>
+            <p id="foodSearchStatus" class="menu-search-status" aria-live="polite"><?= count($foods) ?> menu item(s) available.</p>
+        </div>
+
         <div class="shop-grid">
-            <div class="food-grid">
+            <div>
+                <div class="food-grid" id="foodGrid">
                 <?php foreach ($foods as $food): ?>
-                    <article class="food-card glass hover-lift">
+                    <article class="food-card glass hover-lift" data-search="<?= e($food['name'] . ' ' . $food['description']) ?>">
                         <img src="food_pictures/<?= e($food['image']) ?>" alt="<?= e($food['name']) ?>">
                         <div class="food-body">
                             <div class="food-top">
@@ -227,6 +245,8 @@ $history = $statement->fetchAll();
                         </div>
                     </article>
                 <?php endforeach; ?>
+                </div>
+                <p id="noFoodResults" class="no-food-results muted" hidden>No menu items match your search. Try another keyword.</p>
             </div>
 
             <aside class="cart glass">
@@ -332,6 +352,39 @@ const cartCount = document.getElementById('cartCount');
 const cartTotal = document.getElementById('cartTotal');
 const itemsJson = document.getElementById('itemsJson');
 const placeBtn = document.getElementById('placeBtn');
+const foodSearch = document.getElementById('foodSearch');
+const clearFoodSearch = document.getElementById('clearFoodSearch');
+const foodSearchStatus = document.getElementById('foodSearchStatus');
+const noFoodResults = document.getElementById('noFoodResults');
+const foodCards = Array.from(document.querySelectorAll('.food-card'));
+
+function filterFoodMenu() {
+    const keyword = foodSearch.value.trim().toLocaleLowerCase();
+    let visibleCount = 0;
+
+    foodCards.forEach(function (card) {
+        const searchableText = (card.dataset.search || '').toLocaleLowerCase();
+        const matches = searchableText.includes(keyword);
+        card.hidden = !matches;
+
+        if (matches) {
+            visibleCount++;
+        }
+    });
+
+    clearFoodSearch.hidden = keyword.length === 0;
+    noFoodResults.hidden = visibleCount !== 0;
+    foodSearchStatus.textContent = keyword
+        ? visibleCount + ' of ' + foodCards.length + ' menu item(s) found.'
+        : foodCards.length + ' menu item(s) available.';
+}
+
+foodSearch.addEventListener('input', filterFoodMenu);
+clearFoodSearch.addEventListener('click', function () {
+    foodSearch.value = '';
+    filterFoodMenu();
+    foodSearch.focus();
+});
 
 function renderCart() {
     cartItems.innerHTML = '';

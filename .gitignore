@@ -3,3 +3,7 @@ secrets.robot
 node_modules/ 
 venv/ 
 __pycache__/
+
+vendor/
+/.phpunit.cache/
+composer.phar
