@@ -7,3 +7,6 @@ __pycache__/
 vendor/
 /.phpunit.cache/
 composer.phar
+
+# Private Robot Framework credentials
+tests/robot/secrets.robot

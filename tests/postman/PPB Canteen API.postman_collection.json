@@ -1,0 +1,552 @@
+{
+  "info": {
+    "_postman_id": "175885e3-ed4f-4ddc-9da8-faa31f78e0e8",
+    "name": "PPB Canteen API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57726686",
+    "_collection_link": "https://go.postman.co/collection/57726686-175885e3-ed4f-4ddc-9da8-faa31f78e0e8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Negative - Login with wrong password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Login rejected\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(false);",
+              "    pm.expect(json.message).to.include(\"Invalid username or password\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{customerUsername}}\", \"password\": \"definitely-wrong\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Orders without login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Login required\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(false);",
+              "    pm.expect(json.message).to.include(\"Authentication required\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/my_orders.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "my_orders.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API01 Get available food items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Returns a food list\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(true);",
+              "    pm.expect(json.data).to.be.an(\"array\");",
+              "    pm.expect(json.data[0]).to.have.property(\"name\");",
+              "    pm.expect(json.data[0]).to.have.property(\"price\");",
+              "    pm.collectionVariables.set(\"foodId\", json.data[0].id);",
+              "});",
+              "pm.test(\"Responds within 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/food.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "food.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login as customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Logged in as student\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(true);",
+              "    pm.expect(json.data.role).to.equal(\"student\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{customerUsername}}\", \"password\": \"{{customerPassword}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API02 Submit a food order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Order saved as pending\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.status).to.equal(\"pending\");",
+              "    pm.expect(json.data).to.have.property(\"id\");",
+              "    pm.collectionVariables.set(\"orderId\", json.data.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"food_id\": {{foodId}}, \"quantity\": 2}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/create_order.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "create_order.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Order quantity zero",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Quantity rejected\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(false);",
+              "    pm.expect(json.message).to.include(\"quantity\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"food_id\": {{foodId}}, \"quantity\": 0}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/create_order.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "create_order.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API03 Get order details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Returns the order and its items\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.id).to.equal(Number(pm.collectionVariables.get(\"orderId\")));",
+              "    pm.expect(json.data.items).to.be.an(\"array\");",
+              "    pm.expect(Number(json.data.items[0].quantity)).to.equal(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/order.php?id={{orderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "order.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative - Missing order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Order not found\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(false);",
+              "    pm.expect(json.message).to.include(\"Order not found\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/order.php?id=999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "order.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "999999999"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-NF05 Customer cannot update status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Access denied\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(false);",
+              "    pm.expect(json.message).to.include(\"Access denied\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"order_id\": {{orderId}}, \"status\": \"preparing\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/order_status.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "order_status.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login as staff",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Logged in as staff\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(true);",
+              "    pm.expect(json.data.role).to.equal(\"staff\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{staffUsername}}\", \"password\": \"{{staffPassword}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API04 Update order status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Status is preparing\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.status).to.equal(\"preparing\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"order_id\": {{orderId}}, \"status\": \"preparing\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/order_status.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "order_status.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login as admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Logged in as admin\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.equal(true);",
+              "    pm.expect(json.data.role).to.equal(\"admin\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{adminUsername}}\", \"password\": \"{{adminPassword}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/login.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "login.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API05 Get food records as admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Returns food records\", () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data).to.be.an(\"array\");",
+              "    pm.expect(json.data[0]).to.have.property(\"available\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin_food.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin_food.php"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "foodId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ]
+}
