@@ -108,6 +108,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Only pending orders can be cancelled.';
             }
         }
+
+        if ($action === 'update_order') {
+            $orderId = (int) ($_POST['order_id'] ?? 0);
+            $submitted = $_POST['qty'] ?? [];
+
+            if (!is_array($submitted)) {
+                throw new RuntimeException('Invalid order update.');
+            }
+
+            $pdo->beginTransaction();
+
+            // Lock the order so staff cannot change its status while it is being edited.
+            $statement = $pdo->prepare(
+                "SELECT id FROM orders
+                 WHERE id = ? AND user_id = ? AND status = 'pending'
+                 FOR UPDATE"
+            );
+            $statement->execute([$orderId, $userId]);
+
+            if (!$statement->fetch()) {
+                throw new RuntimeException('Only your pending orders can be updated.');
+            }
+
+            $statement = $pdo->prepare(
+                'SELECT id, unit_price FROM order_items WHERE order_id = ?'
+            );
+            $statement->execute([$orderId]);
+
+            $lines = [];
+            foreach ($statement as $row) {
+                $lines[] = [
+                    'id' => (int) $row['id'],
+                    'unit_price' => (float) $row['unit_price'],
+                    'quantity' => clampOrderQuantity((int) ($submitted[$row['id']] ?? 0))
+                ];
+            }
+
+            $kept = array_filter($lines, fn ($line) => $line['quantity'] > 0);
+            if (!$kept) {
+                throw new RuntimeException('An order needs at least one item. Use Cancel to cancel the whole order.');
+            }
+
+            $update = $pdo->prepare('UPDATE order_items SET quantity = ? WHERE id = ? AND order_id = ?');
+            $delete = $pdo->prepare('DELETE FROM order_items WHERE id = ? AND order_id = ?');
+            foreach ($lines as $line) {
+                if ($line['quantity'] > 0) {
+                    $update->execute([$line['quantity'], $line['id'], $orderId]);
+                } else {
+                    $delete->execute([$line['id'], $orderId]);
+                }
+            }
+
+            $newTotal = calculateOrderTotal($lines);
+            $pdo->prepare('UPDATE orders SET total_amount = ? WHERE id = ?')->execute([$newTotal, $orderId]);
+            $pdo->prepare(
+                "UPDATE payments SET amount = ? WHERE order_id = ? AND payment_status = 'unpaid'"
+            )->execute([$newTotal, $orderId]);
+
+            $pdo->commit();
+            log_event('UPDATE_ORDER', $userId, $orderId);
+            $message = "Order #$orderId updated. New total: ₱" . number_format($newTotal, 2) . '.';
+        }
     } catch (Throwable $exception) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -121,14 +183,36 @@ $foods = $pdo->query(
 )->fetchAll();
 
 $statement = $pdo->prepare(
-    "SELECT id, total_amount, status, created_at
-     FROM orders
-     WHERE user_id = ?
-     ORDER BY id DESC
+    "SELECT o.id, o.total_amount, o.status, o.created_at,
+            (SELECT GROUP_CONCAT(CONCAT(f.name, ' x', oi.quantity) ORDER BY oi.id SEPARATOR ', ')
+             FROM order_items oi
+             JOIN food_items f ON f.id = oi.food_item_id
+             WHERE oi.order_id = o.id) AS items
+     FROM orders o
+     WHERE o.user_id = ?
+     ORDER BY o.id DESC
      LIMIT 10"
 );
 $statement->execute([$userId]);
 $orders = $statement->fetchAll();
+
+// Line items of the pending orders, used by the Edit form.
+$pendingLines = [];
+$pendingIds = array_map('intval', array_column(array_filter($orders, fn ($o) => $o['status'] === 'pending'), 'id'));
+if ($pendingIds) {
+    $marks = implode(',', array_fill(0, count($pendingIds), '?'));
+    $statement = $pdo->prepare(
+        "SELECT oi.id, oi.order_id, oi.quantity, f.name
+         FROM order_items oi
+         JOIN food_items f ON f.id = oi.food_item_id
+         WHERE oi.order_id IN ($marks)
+         ORDER BY oi.id"
+    );
+    $statement->execute($pendingIds);
+    foreach ($statement as $line) {
+        $pendingLines[(int) $line['order_id']][] = $line;
+    }
+}
 
 $statement = $pdo->prepare(
     "SELECT o.id, o.total_amount, o.status, o.created_at,
@@ -282,10 +366,11 @@ $history = $statement->fetchAll();
                 <p class="muted">No orders yet.</p>
             <?php else: ?>
                 <?php foreach ($orders as $order): ?>
-                    <div class="order-row hover-lift">
+                    <div class="order-row hover-lift" data-order-id="<?= (int) $order['id'] ?>">
                         <div>
                             <strong>Order #<?= $order['id'] ?></strong>
                             <span><?= e(date('M d, Y h:i A', strtotime($order['created_at']))) ?></span>
+                            <span class="order-items"><?= e($order['items'] ?? '') ?></span>
                         </div>
                         <div>
                             <span class="status <?= e($order['status']) ?>"><?= e(ucfirst($order['status'])) ?></span>
@@ -300,6 +385,23 @@ $history = $statement->fetchAll();
                                 </form>
                             <?php endif; ?>
                         </div>
+                        <?php if ($order['status'] === 'pending' && !empty($pendingLines[(int) $order['id']])): ?>
+                            <details class="edit-order">
+                                <summary>Edit order</summary>
+                                <form method="post" class="edit-order-form">
+                                    <input type="hidden" name="action" value="update_order">
+                                    <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
+                                    <?php foreach ($pendingLines[(int) $order['id']] as $line): ?>
+                                        <label>
+                                            <?= e($line['name']) ?>
+                                            <input type="number" name="qty[<?= (int) $line['id'] ?>]" value="<?= (int) $line['quantity'] ?>" min="0" max="20" step="1" required aria-label="Quantity for <?= e($line['name']) ?>">
+                                        </label>
+                                    <?php endforeach; ?>
+                                    <small class="muted">Quantity 0 removes an item (maximum 20 each).</small>
+                                    <button class="btn primary" type="submit">Save changes</button>
+                                </form>
+                            </details>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>

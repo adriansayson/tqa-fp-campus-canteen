@@ -10,9 +10,41 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $userId = (int) ($_POST['user_id'] ?? 0);
+    $action = $_POST['action'] ?? '';
 
     try {
-        if ($_POST['action'] === 'toggle_user') {
+        if ($action === 'update_user') {
+            $fullName = trim($_POST['full_name'] ?? '');
+            $username = trim($_POST['username'] ?? '');
+            $role = $_POST['role'] ?? '';
+
+            if (!validateUserUpdate($fullName, $username, $role)) {
+                throw new RuntimeException('Enter a name, a username containing @, and a valid role.');
+            }
+
+            $check = $pdo->prepare('SELECT id FROM users WHERE username = ? AND id <> ?');
+            $check->execute([$username, $userId]);
+            if ($check->fetch()) {
+                throw new RuntimeException('That username is already in use.');
+            }
+
+            $statement = $pdo->prepare(
+                "UPDATE users SET full_name = ?, username = ?, role = ?
+                 WHERE id = ? AND role IN ('student', 'employee', 'faculty')"
+            );
+            $statement->execute([$fullName, $username, $role, $userId]);
+
+            $exists = $pdo->prepare("SELECT 1 FROM users WHERE id = ? AND role IN ('student', 'employee', 'faculty')");
+            $exists->execute([$userId]);
+            if (!$exists->fetchColumn()) {
+                throw new RuntimeException('Customer account not found.');
+            }
+
+            log_event('UPDATE_USER', $adminId);
+            $message = 'User account updated.';
+        }
+
+        if ($action === 'toggle_user') {
             $statement = $pdo->prepare(
                 "UPDATE users SET status = CASE WHEN status = 'active' THEN 'inactive' ELSE 'active' END WHERE id = ? AND role <> 'admin'"
             );
@@ -58,7 +90,15 @@ $users = $pdo->query(
             <td><?= e($user['full_name']) ?></td><td><?= e($user['username']) ?></td><td><?= e(ucfirst($user['role'])) ?></td>
             <td><span class="status <?= $user['status'] === 'active' ? 'completed' : 'cancelled' ?>"><?= e(ucfirst($user['status'])) ?></span></td>
             <td><?= e(date('M d, Y', strtotime($user['created_at']))) ?></td>
-            <td><form method="post"><input type="hidden" name="action" value="toggle_user"><input type="hidden" name="user_id" value="<?= (int) $user['id'] ?>"><button class="text-btn" type="submit">Activate / Deactivate</button></form></td>
+            <td>
+                <details class="edit-user"><summary>Edit account</summary>
+                <form method="post" class="user-edit-form"><input type="hidden" name="action" value="update_user"><input type="hidden" name="user_id" value="<?= (int) $user['id'] ?>">
+                    <input type="text" name="full_name" value="<?= e($user['full_name']) ?>" required maxlength="120" aria-label="Full name">
+                    <input type="text" name="username" value="<?= e($user['username']) ?>" required maxlength="80" aria-label="Username">
+                    <select name="role" aria-label="Role"><?php foreach (['student', 'employee', 'faculty'] as $r): ?><option value="<?= $r ?>"<?= $user['role'] === $r ? ' selected' : '' ?>><?= ucfirst($r) ?></option><?php endforeach; ?></select>
+                    <button class="text-btn" type="submit">Save account</button>
+                </form></details>
+                <form method="post"><input type="hidden" name="action" value="toggle_user"><input type="hidden" name="user_id" value="<?= (int) $user['id'] ?>"><button class="text-btn" type="submit">Activate / Deactivate</button></form></td>
         </tr><?php endforeach; ?>
         </tbody></table></div>
     </section>

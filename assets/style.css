@@ -1074,3 +1074,48 @@ td small {
         height: 260px;
     }
 }
+
+/* Edit pending order (TC-F03) and order items (TC-F05) */
+.order-row .order-items {
+    font-size: 12px;
+    color: var(--ink, inherit);
+}
+
+.edit-order {
+    grid-column: 1 / -1;
+}
+
+.edit-order summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.edit-order-form {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    max-width: 420px;
+}
+
+.edit-order-form label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.edit-order-form input[type="number"] {
+    width: 90px;
+}
+
+.user-edit-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.user-edit-form input,
+.user-edit-form select {
+    min-width: 120px;
+}

@@ -54,4 +54,50 @@ final class BusinessRulesTest extends TestCase
         self::assertTrue(foodMatchesSearch('Chicken Adobo', 'soy sauce and garlic', 'garlic'));
         self::assertFalse(foodMatchesSearch('Chicken Adobo', 'soy sauce and garlic', 'sinigang'));
     }
+
+    /** @dataProvider quantityBoundaries */
+    public function testEditedOrderQuantityIsClampedToAllowedRange(int $input, int $expected): void
+    {
+        self::assertSame($expected, clampOrderQuantity($input));
+    }
+
+    public static function quantityBoundaries(): array
+    {
+        return [
+            'below minimum' => [-1, 0],
+            'minimum (removes item)' => [0, 0],
+            'just above minimum' => [1, 1],
+            'just below maximum' => [19, 19],
+            'maximum' => [20, 20],
+            'just above maximum' => [21, 20],
+        ];
+    }
+
+    public function testEditedOrderTotalIsRecomputedFromUnitPrices(): void
+    {
+        $lines = [
+            ['unit_price' => '30.00', 'quantity' => 3],
+            ['unit_price' => 50.0, 'quantity' => 1],
+            ['unit_price' => 45.0, 'quantity' => 0],
+        ];
+
+        self::assertSame(140.0, calculateOrderTotal($lines));
+    }
+
+    public function testEditedOrderTotalIgnoresQuantityAboveMaximum(): void
+    {
+        self::assertSame(600.0, calculateOrderTotal([['unit_price' => 30.0, 'quantity' => 99]]));
+    }
+
+    public function testUserUpdateAcceptsValidCustomerData(): void
+    {
+        self::assertTrue(validateUserUpdate('Maria Santos', 'maria@example.com', 'faculty'));
+    }
+
+    public function testUserUpdateRejectsBlankNameBadUsernameAndPrivilegedRole(): void
+    {
+        self::assertFalse(validateUserUpdate('   ', 'maria@example.com', 'student'));
+        self::assertFalse(validateUserUpdate('Maria Santos', 'maria', 'student'));
+        self::assertFalse(validateUserUpdate('Maria Santos', 'maria@example.com', 'admin'));
+    }
 }
