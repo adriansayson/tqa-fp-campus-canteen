@@ -1,0 +1,30 @@
+PHPUnit 10.5.67 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+
+...................                                               19 / 19 (100%)
+
+Time: 00:00.200, Memory: 8.00 MB
+
+Business Rules
+ ✔ Registration accepts valid customer data
+ ✔ Registration rejects short password
+ ✔ Registration rejects privileged role
+ ✔ Food validation rejects non positive price
+ ✔ Food validation accepts valid food
+ ✔ Line total is computed to two decimal places
+ ✔ Line total rejects zero quantity
+ ✔ Order cannot complete before payment is confirmed
+ ✔ Menu search matches food name and description
+ ✔ Edited order quantity is clamped to allowed range with data set "below minimum"
+ ✔ Edited order quantity is clamped to allowed range with data set "minimum (removes item)"
+ ✔ Edited order quantity is clamped to allowed range with data set "just above minimum"
+ ✔ Edited order quantity is clamped to allowed range with data set "just below maximum"
+ ✔ Edited order quantity is clamped to allowed range with data set "maximum"
+ ✔ Edited order quantity is clamped to allowed range with data set "just above maximum"
+ ✔ Edited order total is recomputed from unit prices
+ ✔ Edited order total ignores quantity above maximum
+ ✔ User update accepts valid customer data
+ ✔ User update rejects blank name bad username and privileged role
+
+OK (19 tests, 23 assertions)

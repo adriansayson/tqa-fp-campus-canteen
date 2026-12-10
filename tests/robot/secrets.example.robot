@@ -11,3 +11,6 @@ ${WRONG_PASSWORD}       CHANGE_ME_TOO
 # The seeded staff account.
 ${STAFF_USERNAME}       staff@ppbcanteen.com
 ${STAFF_PASSWORD}       CHANGE_ME
+# The seeded administrator account.
+${ADMIN_USERNAME}       admin@ppbcanteen.com
+${ADMIN_PASSWORD}       CHANGE_ME

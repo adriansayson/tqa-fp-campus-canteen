@@ -32,8 +32,17 @@ TC-F02 Order Quantity Boundaries
     21    20
 
 TC-F03 User Can Update A Pending Order
-    [Tags]    blocked
-    Skip    Blocked: the app has no way to edit a pending order.
+    [Documentation]    Confirmation test for the fix of the TC-F03 defect.
+    [Tags]    confirmation
+    Login As Customer
+    Place Order For    Lumpia    1
+    Click When In View    css:#orders .order-row:first-child summary
+    Input Text    css:#orders .order-row:first-child input[type="number"]    3
+    Click When In View    css:#orders .order-row:first-child .edit-order-form button
+    Wait Until Page Contains    updated. New total
+    Element Should Contain    css:#orders .order-row:first-child    Lumpia x3
+    Element Should Contain    css:#orders .order-row:first-child    90.00
+    Element Should Contain    css:#orders .order-row:first-child    Pending    ignore_case=True
 
 TC-F04 User Can Cancel A Pending Order
     [Tags]    smoke
@@ -44,8 +53,8 @@ TC-F04 User Can Cancel A Pending Order
     Element Should Contain    css:#orders .order-row:first-child    Cancelled    ignore_case=True
 
 TC-F05 User Can View Current Order Status And Details
-    [Documentation]    Known defect: Recent orders does not list food names or quantities.
-    [Tags]    known-defect
+    [Documentation]    Confirmation test for the fix of the TC-F05 defect: Recent orders lists food names and quantities.
+    [Tags]    confirmation
     Login As Customer
     Place Order For    Lumpia    2
     Element Should Contain    css:#orders .order-row:first-child    Pending    ignore_case=True
@@ -74,3 +83,17 @@ TC-F08 Staff Can View Incoming Orders
     Click Button    Search
     Wait Until Page Contains    ${CUSTOMER_USERNAME}
     Page Should Contain    Lumpia x1
+
+TC-F17 Administrator Can Update A User Account
+    [Documentation]    Confirmation test for the fix of the TC-F17 defect.
+    [Tags]    confirmation
+    Login As    ${ADMIN_USERNAME}    ${ADMIN_PASSWORD}
+    Go To    ${BASE_URL}/admin/users.php
+    ${row}=    Set Variable    xpath://tr[.//td[text()="${CUSTOMER_USERNAME}"]]
+    Click When In View    ${row}//summary
+    Input Text    ${row}//input[@name="full_name"]    ${CUSTOMER_NAME} Edited
+    Select From List By Value    ${row}//select[@name="role"]    employee
+    Click When In View    ${row}//button[contains(.,"Save account")]
+    Wait Until Page Contains    User account updated.
+    Element Should Contain    xpath://tr[.//td[text()="${CUSTOMER_USERNAME}"]]    ${CUSTOMER_NAME} Edited
+    Element Should Contain    xpath://tr[.//td[text()="${CUSTOMER_USERNAME}"]]    Employee

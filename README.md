@@ -64,25 +64,9 @@ The Administrator can:
 
 ## 3\. Login accounts
 
-The SQL setup creates these two system accounts automatically.
+The SQL setup (`database/01_ppb_canteen.sql`) creates one Administrator (`admin@ppbcanteen.com`) and one Canteen Staff (`staff@ppbcanteen.com`) account. **Their passwords are not stored in this README.** Ask the Test Lead for the lab password, or change it directly in the `users` table with `password_hash()`.
 
-### Administrator
-
-```text
-Username: admin@ppbcanteen.com
-Password: PPBAdmin@123
-```
-
-### Canteen Staff
-
-```text
-Username: staff@ppbcanteen.com
-Password: PPBStaff@123
-```
-
-Students, Employees, and Faculty can create their own accounts from the **Sign Up** tab.
-
-For user-created accounts, the username must contain `@`.
+Students, Employees, and Faculty can create their own accounts from the **Sign Up** tab. For user-created accounts, the username must contain `@` and the password must be at least 6 characters.
 
 ## 4\. Database setup
 
@@ -130,6 +114,12 @@ database/01\_ppb\_canteen.sql
 
 ```text
 database/02\_ppb\_canteen\_logs.sql
+```
+
+8. Import the fake seed records (menu items) used by the tests:
+
+```text
+database/03\_seed\_m4.sql
 ```
 
 The database configuration is:
@@ -217,7 +207,11 @@ An order can also be cancelled when appropriate.
 
 ### User management
 
-The Administrator can activate or deactivate non-admin accounts.
+The Administrator can edit a customer account (full name, username, role) and activate or deactivate non-admin accounts (fixed in `final`, TC-F17).
+
+### Customer order editing
+
+While an order is still **Pending**, the customer can open **Edit order** in *Recent orders*, change item quantities (0 removes an item, maximum 20) and save. The total is recomputed on the server (fixed in `final`, TC-F03). *Recent orders* now lists the food names and quantities (fixed in `final`, TC-F05).
 
 ## 8\. Payment/transaction table
 
@@ -452,10 +446,43 @@ Handles:
 
 
 
-## 15. Milestone 4 verification notes
+## 15. Running the tests
 
-Manual functional test execution is intentionally not pre-filled. Open `docs/test-cases.xlsx`, execute every case against a running local installation, then enter the observed Actual Result and Pass/Fail/Blocked status. Save labeled screenshots for all failed cases and at least five passed cases in `evidence/`.
+All commands are run from the project root. Fake data only; never commit passwords.
 
-The RTM remains `Not run` until the corresponding test cases have actually been executed. Update each requirement's status based on its linked test evidence.
+### Unit tests (PHPUnit, 19 tests)
 
-GitHub defect reports must be created from defects actually observed during testing. Use the title, reproduction steps, expected result, actual result, severity, priority, milestone tag (`m4`), and screenshot in each Issue. Apply the `defect` label. Do not report hypothetical defects as observed defects.
+```text
+composer install
+vendor/bin/phpunit --bootstrap vendor/autoload.php tests/unit
+```
+
+Windows/XAMPP: `C:\xampp\php\php.exe composer.phar test`
+
+### Robot Framework UI suite (10 tests)
+
+```text
+pip install robotframework robotframework-seleniumlibrary
+copy tests\robot\secrets.example.robot tests\robot\secrets.robot     (then fill in your own lab passwords)
+robot --variable BASE_URL:http://localhost/PPB_Canteen --outputdir evidence/final tests/robot/automated.robot
+```
+
+`secrets.robot` is in `.gitignore`. Add `--include smoke` to run only the smoke tests, or `--include confirmation` to run only the confirmation tests of the fixed defects. A headless Chrome run needs a ChromeDriver matching your Chrome version.
+
+### Postman / Newman API suite (13 requests, 27 assertions)
+
+Import `tests/postman/PPB_Canteen.postman_collection.json` and `tests/postman/PPB_Canteen.postman_environment.json` into Postman, fill in `baseUrl` and the passwords in your *local* copy of the environment, and click **Run**. Command line:
+
+```text
+npm install -g newman
+newman run tests/postman/PPB_Canteen.postman_collection.json -e <your-local-environment.json>
+```
+
+### Evidence
+
+* `evidence/final/` - final regression run (`log.html`, `report.html`, `phpunit_run.txt`, `newman_run.*`, `screenshots/`).
+* `docs/` - milestone PDFs, `test-case.xlsx` (with final results), `rtm.xlsx` (final RTM).
+
+### Folder note
+
+The running application is in the project root (`index.php`, `canteen_shop.php`, `admin/`, `staff/`, `api/`). The `app/` folder is the older Milestone 2 skeleton and is not used by the tests.

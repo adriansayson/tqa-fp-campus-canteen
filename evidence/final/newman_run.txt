@@ -1,0 +1,89 @@
+newman
+
+PPB Canteen API
+
+→ Negative - Login with wrong password
+  POST http://127.0.0.1:8080/api/login.php [401 Unauthorized, 379B, 69ms]
+  ✓  Status is 401
+  ✓  Login rejected
+
+→ Negative - Orders without login
+  GET http://127.0.0.1:8080/api/my_orders.php [401 Unauthorized, 316B, 3ms]
+  ✓  Status is 401
+  ✓  Login required
+
+→ TC-API01 Get available food items
+  GET http://127.0.0.1:8080/api/food.php [200 OK, 3.75kB, 3ms]
+  ✓  Status is 200
+  ✓  Returns a food list
+  ✓  Responds within 3 seconds
+
+→ Login as customer
+  POST http://127.0.0.1:8080/api/login.php [200 OK, 352B, 54ms]
+  ✓  Status is 200
+  ✓  Logged in as student
+
+→ TC-API02 Submit a food order
+  POST http://127.0.0.1:8080/api/create_order.php [201 Created, 328B, 5ms]
+  ✓  Status is 201
+  ✓  Order saved as pending
+
+→ Negative - Order quantity zero
+  POST http://127.0.0.1:8080/api/create_order.php [422 Unknown Status Code, 368B, 3ms]
+  ✓  Status is 422
+  ✓  Quantity rejected
+
+→ TC-API03 Get order details
+  GET http://127.0.0.1:8080/api/order.php?id=34 [200 OK, 427B, 14ms]
+  ✓  Status is 200
+  ✓  Returns the order and its items
+
+→ Negative - Missing order
+  GET http://127.0.0.1:8080/api/order.php?id=999999999 [404 Not Found, 305B, 3ms]
+  ✓  Status is 404
+  ✓  Order not found
+
+→ TC-NF05 Customer cannot update status
+  POST http://127.0.0.1:8080/api/order_status.php [403 Forbidden, 303B, 3ms]
+  ✓  Status is 403
+  ✓  Access denied
+
+→ Login as staff
+  POST http://127.0.0.1:8080/api/login.php [200 OK, 350B, 200ms]
+  ✓  Status is 200
+  ✓  Logged in as staff
+
+→ TC-API04 Update order status
+  POST http://127.0.0.1:8080/api/order_status.php [200 OK, 306B, 3ms]
+  ✓  Status is 200
+  ✓  Status is preparing
+
+→ Login as admin
+  POST http://127.0.0.1:8080/api/login.php [200 OK, 350B, 198ms]
+  ✓  Status is 200
+  ✓  Logged in as admin
+
+→ TC-API05 Get food records as admin
+  GET http://127.0.0.1:8080/api/admin_food.php [200 OK, 1.29kB, 3ms]
+  ✓  Status is 200
+  ✓  Returns food records
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                13 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                13 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                27 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 754ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 5.26kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 43ms [min: 3ms, max: 200ms, s.d.: 69ms] │
+└────────────────────────────────────────────────────────────────┘
